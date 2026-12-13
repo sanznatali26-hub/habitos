@@ -288,7 +288,7 @@ hoy(){const t=today(),hs=S.habits.filter(h=>!h.archived&&h.kind==='build'),qs=S.
  <div><b style="font-size:18px">${greet}${S.settings.name?', '+esc(S.settings.name):''} 👋</b><br><small>${cap(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</small><br><small>${done}/${hs.length} hábitos · ${tdone} tareas hechas hoy</small></div></div>`;
  if(!S.settings.name)h+=`<div class="card"><b>¿Cómo te llamas?</b><div class="row" style="margin-top:8px"><input class="in grow" id="nm" placeholder="Tu nombre" style="margin:0"><button class="btn" onclick="A.setName()">Guardar</button></div></div>`;
  h+=`<h3>Hábitos de hoy</h3>`;
- h+=hs.length?hs.map(habitRow).join(''):`<div class="card empty"><b>🌱</b>Aún no tienes hábitos.<div class="btns"><button class="btn" onclick="A.suggest()">💡 Ver sugerencias</button><button class="btn sec" onclick="A.editHabit()">＋ Crear</button></div></div>`;
+ h+=hs.length?hs.map(habitRow).join(''):`<div class="card empty"><b>🌱</b>Aún no tienes hábitos.<div class="btns"><a class="btn sec" href="ayuda.html" style="text-decoration:none">📖 Guía</a><button class="btn" onclick="A.suggest()">💡 Ver sugerencias</button><button class="btn sec" onclick="A.editHabit()">＋ Crear</button></div></div>`;
  if(qs.length)h+=`<h3>Hábitos que estás dejando</h3>`+qs.map(quitRow).join('');
  h+=`<h3>Tareas pendientes</h3>`+(tasks.length?tasks.map(taskRow).join(''):`<div class="card empty"><b>🎉</b>No hay tareas para hoy</div>`);
  return h},
@@ -635,6 +635,7 @@ settings(){const s=S.settings,np='Notification' in window?Notification.permissio
  <button class="set" onclick="A.backup()"><span>💾 Exportar copia de seguridad</span><small>.json</small></button>
  <button class="set" onclick="$('#importFile').click()"><span>📥 Importar copia de seguridad</span></button>
  <button class="set" onclick="A.reset()" style="color:var(--bad)"><span>🗑 Borrar todos los datos</span></button>
+ <a class="set" href="ayuda.html" style="color:inherit;text-decoration:none;margin-top:16px"><span>📖 Guía de uso</span><small>›</small></a>
  <h3>Instalar en el móvil</h3><div class="card" style="font-size:14px"><b>iPhone (Safari):</b> botón Compartir ⬆️ → «Añadir a pantalla de inicio».<br><b>Android (Chrome):</b> menú ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio».</div>
  <small style="display:block;text-align:center;margin-top:10px">${S.habits.length} hábitos · ${S.tasks.length} tareas · ${S.logs.length} registros · ${S.journal.length} notas</small>`)},
 async askNotif(silent){if(!('Notification' in window)){if(!silent)toast('Este navegador no permite notificaciones. Instala la app en la pantalla de inicio o usa el calendario.');return}

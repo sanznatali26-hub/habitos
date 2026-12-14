@@ -24,7 +24,7 @@ header h1{font-size:24px;margin:0;flex:1}
 .icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:20px}
 main{padding:0 16px calc(100px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);padding:4px 0;gap:2px}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);padding:4px 0;gap:2px}
 nav button span{font-size:22px;filter:grayscale(1);opacity:.6}
 nav button.on{color:var(--acc);font-weight:600}
 nav button.on span{filter:none;opacity:1}
@@ -158,6 +158,21 @@ blockquote{border-left:3px solid var(--acc);margin:6px 0;padding-left:10px;color
 #timer{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #timer.open{display:flex}
 #tclock{font-size:72px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpis div{background:var(--card);border-radius:var(--r);padding:12px 14px}
+.kpis b{display:block;font-size:26px;line-height:1.2}
+.kpis small{font-size:12.5px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:12px;border-bottom:1px solid var(--line)}
+.bcol{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.bcol i{display:block;width:100%;max-width:30px;background:var(--acc);border-radius:4px 4px 0 0;opacity:.55}
+.bcol.on i{opacity:1}
+.blab{display:flex;gap:2px;margin-top:4px}.blab span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;margin-top:6px}
+.cells i{height:12px;border-radius:3px;background:var(--card2)}
+.cells i.l1{background:color-mix(in srgb,var(--c) 35%,var(--card2))}.cells i.l2{background:color-mix(in srgb,var(--c) 60%,var(--card2))}
+.cells i.l3{background:color-mix(in srgb,var(--c) 80%,var(--card2))}.cells i.l4{background:var(--c)}
+.pct{text-align:center;flex:none;min-width:58px}.pct b{display:block;font-size:18px}.pct small{font-size:10.5px}
+.lrow{display:flex;gap:8px;align-items:baseline;font-size:14px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-120px);z-index:40;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;transition:transform .3s;max-width:90vw;font-size:14px}
 #toast.on{transform:translate(-50%,0)}
 .sug{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card);border-radius:12px;margin-bottom:6px;width:100%;text-align:left}
@@ -173,6 +188,7 @@ blockquote{border-left:3px solid var(--acc);margin:6px 0;padding-left:10px;color
  <button data-tab="hoy" onclick="A.tab('hoy')"><span>☀️</span>Hoy</button>
  <button data-tab="tareas" onclick="A.tab('tareas')"><span>✅</span>Tareas</button>
  <button data-tab="habitos" onclick="A.tab('habitos')"><span>🔥</span>Hábitos</button>
+ <button data-tab="progreso" onclick="A.tab('progreso')"><span>📊</span>Progreso</button>
  <button data-tab="diario" onclick="A.tab('diario')"><span>📓</span>Diario</button>
  <button data-tab="calendario" onclick="A.tab('calendario')"><span>📅</span>Agenda</button>
 </nav>
@@ -210,11 +226,11 @@ const PRIO=['Sin prioridad','Baja','Media','Alta'];
 const KEY='habitos.v1';
 function DEF(){return{v:1,settings:{name:'',theme:'auto',accent:'#7c5cff',weekStart:1},
  lists:[{id:'personal',name:'Personal',icon:'🏠',color:'#7c5cff'},{id:'trabajo',name:'Trabajo',icon:'💼',color:'#3b82f6'},{id:'recados',name:'Recados',icon:'🛒',color:'#f59e0b'},{id:'rutinas',name:'Rutinas',icon:'🔁',color:'#10b981'}],
- tasks:[],habits:[],logs:[],journal:[],fired:{}}}
+ tasks:[],habits:[],logs:[],journal:[],family:[],fired:{}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v){const d=DEF();d.settings=Object.assign(d.settings,s.settings);return Object.assign(d,s,{settings:d.settings})}}catch(e){}return DEF()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ No se pudo guardar')}}
-const UI={tab:'hoy',tf:'all',sort:'prio',showDone:false,hseg:'build',jh:'all',jstar:false,jact:true,jq:'',cv:'month',cd:today(),sugCat:'Todos',sugQ:''};
+const UI={tab:'hoy',tf:'all',sort:'prio',showDone:false,hseg:'build',jh:'all',jstar:false,jact:true,jq:'',cv:'month',cd:today(),sugCat:'Todos',sugQ:'',pv:'me',pr:7,pm:null};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 
 /* ---------- periodos y estadísticas ---------- */
@@ -261,9 +277,10 @@ function applyTheme(){const s=S.settings,dark=s.theme==='dark'||(s.theme==='auto
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
 /* ---------- render ---------- */
-const TITLES={hoy:'Hoy',tareas:'Tareas',habitos:'Hábitos',diario:'Diario',calendario:'Agenda'};
+const TITLES={hoy:'Hoy',tareas:'Tareas',habitos:'Hábitos',diario:'Diario',calendario:'Agenda',progreso:'Progreso'};
 function render(){applyTheme();$('#title').textContent=TITLES[UI.tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
+ $('#fab').style.display=UI.tab==='progreso'?'none':'';
  $('#main').innerHTML=V[UI.tab]();tick()}
 function sheet(html){const w=$('#sheet');w.innerHTML=`<div class="sheet" onclick="event.stopPropagation()"><div class="grab"></div>${html}</div>`;w.classList.add('open')}
 function closeSheet(){$('#sheet').classList.remove('open');$('#sheet').innerHTML=''}
@@ -309,7 +326,8 @@ habitos(){const s=UI.hseg,hs=S.habits.filter(h=>s==='arch'?h.archived:!h.archive
 diario(){const hs=S.habits;return `<input class="in" placeholder="🔎 Buscar en el diario" value="${esc(UI.jq)}" oninput="A.jsearch(this.value)" style="margin:0 0 10px">
  <div class="chips"><select class="chip" onchange="A.set('jh',this.value)"><option value="all">Todos los hábitos</option><option value="none" ${UI.jh==='none'?'selected':''}>Sin hábito</option>${hs.map(h=>`<option value="${h.id}" ${UI.jh===h.id?'selected':''}>${h.icon} ${esc(h.name)}</option>`).join('')}</select>
  <button class="chip ${UI.jstar?'on':''}" onclick="A.set('jstar',${!UI.jstar})">★ Marcadores</button><button class="chip ${UI.jact?'on':''}" onclick="A.set('jact',${!UI.jact})">📊 Actividad</button></div><div id="jlist">${jlist()}</div>`},
-calendario(){return calView()}
+calendario(){return calView()},
+progreso(){return vProgreso()}
 };
 
 /* ---------- diario ---------- */
@@ -524,6 +542,66 @@ async function download(text,name,type){const f=new File([text],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
+
+/* ---------- progreso / dashboard ---------- */
+const N30=30;
+function buildModel(){const days=[];for(let i=N30-1;i>=0;i--)days.push(addDays(today(),-i));const t=today();
+ const habits=S.habits.filter(h=>!h.archived).map(h=>{if(h.kind==='quit')return{n:h.name,i:h.icon,c:h.color,k:'q',s:h.quitStart,b:quitBest(h),r:(h.history||[]).length};
+  const st=stats(h),tg=h.period==='day'?h.target:0;
+  const lv=days.map(d=>{const v=daySum(h,d);if(v<=0)return 0;if(!tg)return 4;const r=v/tg;return r>=1?4:r>=.66?3:r>=.33?2:1}).join('');
+  return{n:h.name,i:h.icon,c:h.color,k:'b',p:h.period,g:goalText(h),cu:st.cur,be:st.best,ra:st.rate,lv}});
+ const T=S.tasks;
+ return{v:1,n:S.settings.name||'Sin nombre',at:new Date().toISOString(),d0:days[0],h:habits,
+  td:days.map(d=>T.filter(x=>x.done&&x.doneDate===d).length),tp:T.filter(x=>!x.done).length,to:T.filter(x=>!x.done&&x.due&&x.due<t).length,
+  tl:S.lists.map(l=>({n:l.name,i:l.icon,c:l.color,d:T.filter(x=>x.listId===l.id&&x.done&&x.doneDate>=days[0]).length,p:T.filter(x=>x.listId===l.id&&!x.done).length}))}}
+const okCol=c=>/^#[0-9a-fA-F]{6}$/.test(c)?c:'#7c5cff';
+function cleanModel(m){if(!m||m.v!==1||!Array.isArray(m.h)||!Array.isArray(m.td)||!/^\d{4}-\d\d-\d\d$/.test(m.d0))throw 0;
+ m.td=m.td.slice(0,N30).map(x=>+x||0);while(m.td.length<N30)m.td.push(0);
+ m.h=m.h.slice(0,60).map(h=>Object.assign(h,{c:okCol(h.c),lv:String(h.lv||'').replace(/[^0-4]/g,'0').padEnd(N30,'0').slice(0,N30),cu:+h.cu||0,be:+h.be||0,ra:+h.ra||0,b:+h.b||0,r:+h.r||0}));
+ m.tl=(m.tl||[]).slice(0,40).map(l=>Object.assign(l,{c:okCol(l.c),d:+l.d||0,p:+l.p||0}));m.tp=+m.tp||0;m.to=+m.to||0;return m}
+function bars(vals,ds,fmt,mx,title){mx=Math.max(mx,1);const last=vals.length-1;
+ return `<div class="card"><div class="row"><b class="grow">${title}</b><small class="tipl">${fmtDate(ds[last])}: ${fmt(vals[last])}</small></div>
+ <div class="bars">${vals.map((v,i)=>`<button class="bcol ${i===last?'on':''}" data-t="${fmtDate(ds[i])}: ${fmt(v)}" onpointerenter="A.tip(this)" onclick="A.tip(this)" aria-label="${fmtDate(ds[i])}: ${fmt(v)}"><i style="height:${v?Math.max(3,v/mx*100):0}%"></i></button>`).join('')}</div>
+ ${ds.length<=7?`<div class="blab">${ds.map(d=>`<span>${DAYS[pd(d).getDay()]}</span>`).join('')}</div>`:`<div class="row"><small class="grow">${fmtDate(ds[0])}</small><small>${fmtDate(ds[last])}</small></div>`}</div>`}
+function dash(m,N){const st=N30-N,ds=[];for(let i=st;i<N30;i++)ds.push(addDays(m.d0,i));
+ const b=m.h.filter(h=>h.k==='b'),q=m.h.filter(h=>h.k==='q'),daily=b.filter(h=>h.p==='day'),base=daily.length?daily:b;
+ const pct=ds.map((d,j)=>base.length?Math.round(base.filter(h=>h.lv[st+j]==='4').length/base.length*100):0);
+ const avg=pct.length?Math.round(pct.reduce((a,x)=>a+x,0)/pct.length):0,td=m.td.slice(st),tsum=td.reduce((a,x)=>a+x,0);
+ const best=b.slice().sort((x,y)=>y.cu-x.cu)[0];
+ let h=`<div class="kpis"><div><b>${avg}%</b><small>Hábitos cumplidos<br>(promedio diario)</small></div><div><b>${tsum}</b><small>Tareas completadas</small></div>
+ <div><b>${m.tp}</b><small>Tareas pendientes${m.to?`<br><span class="over">⚠ ${m.to} atrasadas</span>`:''}</small></div><div><b>${best?'🔥 '+best.cu:'—'}</b><small>${best?`Mejor racha activa<br>${esc(best.i)} ${esc(best.n)}`:'Sin hábitos aún'}</small></div></div>`;
+ if(b.length)h+=bars(pct,ds,v=>v+'%',100,daily.length?'Hábitos diarios cumplidos':'Hábitos con actividad');
+ h+=bars(td,ds,v=>v+(v===1?' tarea':' tareas'),Math.max(...td),'Tareas completadas por día');
+ if(b.length)h+=`<h3>Hábitos</h3>`+b.map(x=>`<div class="hrow" style="--c:${x.c}"><div class="hic">${esc(x.i)}</div><div class="hmain"><b>${esc(x.n)}</b><small>${esc(x.g)} · 🔥 ${x.cu} · 🏆 ${x.be}</small><div class="cells" style="--n:${N}">${[...x.lv.slice(st)].map((l,j)=>`<i class="l${l}" title="${fmtDate(ds[j])}"></i>`).join('')}</div></div><div class="pct"><b>${x.ra}%</b><small>constancia</small></div></div>`).join('');
+ if(q.length)h+=`<h3>Dejando</h3>`+q.map(x=>`<div class="hrow" style="--c:${x.c}"><div class="hic">${esc(x.i)}</div><div class="hmain"><b>${esc(x.n)}</b><small>Lleva <span class="since" data-since="${esc(x.s)}">${since(x.s)}</span><br>🏆 Récord ${x.b} días · ${x.r} recaídas</small></div></div>`).join('');
+ const ls=m.tl.filter(l=>l.d||l.p);
+ if(ls.length)h+=`<h3>Tareas por lista (30 días)</h3><div class="card">`+ls.map(l=>`<div class="lrow"><span class="grow">${esc(l.i)} ${esc(l.n)}</span><small>${l.d} hechas · ${l.p} pendientes</small></div><div class="bar" style="--c:${l.c};margin-bottom:10px"><i style="width:${l.d+l.p?l.d/(l.d+l.p)*100:0}%"></i></div>`).join('')+`</div>`;
+ if(!b.length&&!q.length&&!tsum&&!m.tp)h+=`<div class="card empty"><b>📊</b>Todavía no hay datos. Creá hábitos y tareas para ver el progreso.</div>`;
+ return h}
+const rangeSeg=()=>`<div class="seg">${[[7,'Últimos 7 días'],[30,'Últimos 30 días']].map(([k,n])=>`<button class="${UI.pr===k?'on':''}" onclick="A.set('pr',${k})">${n}</button>`).join('')}</div>`;
+async function encModel(o){let bytes=new TextEncoder().encode(JSON.stringify(o)),pre='j';
+ if(window.CompressionStream){try{bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());pre='z'}catch(e){}}
+ let s='';bytes.forEach(x=>s+=String.fromCharCode(x));return pre+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function decModel(str){const pre=str[0];let bytes=Uint8Array.from(atob(str.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ if(pre==='z')bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(pre!=='j')throw 0;
+ return cleanModel(JSON.parse(new TextDecoder().decode(bytes)))}
+let PEND=null;
+async function openShared(code){try{PEND=await decModel(code)}catch(e){return toast('El enlace de progreso no es válido o está incompleto')}
+ sheet(`<h2>📊 Progreso de ${esc(PEND.n)}</h2><small>Compartido el ${fmtDate(PEND.at.slice(0,10))} · últimos 7 días</small><div style="margin-top:10px">${dash(PEND,7)}</div>
+ <div class="btns"><button class="btn sec" onclick="A.close()">Cerrar</button><button class="btn" onclick="A.famSave()">💾 Guardar en Familia</button></div>`)}
+function handleHash(){const m=location.hash.match(/^#p=([\w-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);openShared(m[1])}
+const famAgo=iso=>{const d=fmtDate(iso.slice(0,10));return `${d==='Hoy'||d==='Ayer'?d.toLowerCase():'el '+d} a las ${new Date(iso).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}`};
+function vProgreso(){const top=`<div class="seg">${[['me','📊 Mi progreso'],['fam','👨‍👩‍👧 Familia']].map(([k,n])=>`<button class="${UI.pv===k?'on':''}" onclick="UI.pm=null;A.set('pv','${k}')">${n}</button>`).join('')}</div>`;
+ if(UI.pv==='me')return top+rangeSeg()+dash(buildModel(),UI.pr)+`<div class="card"><b>👨‍👩‍👧 Compartir con la familia</b><p class="muted" style="font-size:14px;margin:6px 0 10px">Genera un enlace con tu resumen (hábitos, rachas y cantidad de tareas) para mandarlo por WhatsApp. No incluye los textos de tus tareas ni tu diario.</p><button class="btn" style="width:100%" onclick="A.shareProg()">📤 Compartir mi progreso</button></div>`;
+ const f=UI.pm&&S.family.find(x=>x.id===UI.pm);
+ if(f)return top+`<button class="chip" onclick="A.set('pm',null)" style="margin-bottom:8px">‹ Familia</button><h2>${esc(f.m.n)}</h2><small style="display:block;margin:-6px 0 12px">Actualizado ${famAgo(f.m.at)}. Para ver datos nuevos, pedile que vuelva a compartir.</small>`+rangeSeg()+dash(f.m,UI.pr)+`<div class="btns"><button class="btn danger" onclick="A.famDel('${f.id}')">🗑 Quitar de Familia</button></div>`;
+ const list=S.family.slice().sort((a,b)=>a.m.n.localeCompare(b.m.n));
+ return top+(list.length?list.map(x=>{const m=x.m,b=m.h.filter(h=>h.k==='b'),best=b.slice().sort((p,q)=>q.cu-p.cu)[0],t7=m.td.slice(-7).reduce((a,v)=>a+v,0);
+  const old=(Date.now()-new Date(m.at))/86400000>3;
+  return `<div class="hrow" onclick="A.set('pm','${x.id}')" style="--c:var(--acc)"><div class="hic">${esc(m.n.charAt(0).toUpperCase())}</div><div class="hmain"><b>${esc(m.n)}</b><small>${b.length} hábitos · 🔥 ${best?best.cu:0} · ${t7} tareas en 7 días</small><br><small class="${old?'over':''}">${old?'⚠ ':''}Actualizado ${famAgo(m.at)}</small></div><span class="muted">›</span></div>`}).join('')
+  :`<div class="card empty"><b>👨‍👩‍👧</b>Todavía no hay nadie de la familia.<br><br>Pediles que entren en <b>Progreso → Compartir mi progreso</b> y te manden el enlace. Al abrirlo, tocá «Guardar en Familia».</div>`)
+  +`<button class="btn sec" style="width:100%;margin-top:6px" onclick="A.famPaste()">📋 Pegar un enlace de progreso</button>`}
+
 /* ---------- acciones ---------- */
 const A={
 tab(t){UI.tab=t;closeSheet();render();scrollTo(0,0)},
@@ -645,12 +723,23 @@ async askNotif(silent){if(!('Notification' in window)){if(!silent)toast('Este na
 backup(){download(JSON.stringify(S,null,1),`habitos-${(S.settings.name||'copia').replace(/\W+/g,'_')}-${today()}.json`,'application/json')},
 importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.v||!Array.isArray(d.habits))throw 0;
  if(!confirm('Esto reemplazará los datos actuales de este teléfono por los de la copia. ¿Continuar?'))return;S=Object.assign(DEF(),d);save();closeSheet();render();toast('✅ Copia restaurada')}catch(e){toast('El archivo no es una copia válida')}inp.value=''};r.readAsText(f)},
+tip(el){const c=el.closest('.card');c.querySelectorAll('.bcol').forEach(b=>b.classList.toggle('on',b===el));c.querySelector('.tipl').textContent=el.dataset.t},
+async shareProg(){const m=buildModel();if(!S.settings.name){toast('Primero poné tu nombre en ⚙️ Ajustes');return A.settings()}
+ const url=`${location.origin}${location.pathname}#p=${await encModel(m)}`,text=`📊 Progreso de ${m.n} en Hábitos. Tocá el enlace para verlo:`;
+ if(navigator.share){try{await navigator.share({title:'Mi progreso',text,url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('📋 Enlace copiado. Pegalo en WhatsApp')}catch(e){sheet(`<h2>Copiá este enlace</h2><textarea class="in" rows="6" readonly onclick="this.select()">${esc(url)}</textarea>`)}},
+famSave(){if(!PEND)return;const ex=S.family.find(f=>f.m.n.toLowerCase()===PEND.n.toLowerCase());let id;
+ if(ex){if(PEND.at<ex.m.at&&!confirm('Ya tenés datos más nuevos de '+PEND.n+'. ¿Reemplazarlos igual?'))return;ex.m=PEND;id=ex.id}else{id=uid();S.family.push({id,m:PEND})}
+ save();PEND=null;closeSheet();UI.tab='progreso';UI.pv='fam';UI.pm=id;render();toast('✅ Guardado en Familia')},
+famDel(id){if(!confirm('¿Quitar a esta persona de Familia? (Sus datos en su propio celular no se tocan)'))return;S.family=S.family.filter(f=>f.id!==id);UI.pm=null;save();render()},
+famPaste(){sheet(`<h2>Pegar enlace de progreso</h2><p class="muted">Copiá el enlace que te mandaron por WhatsApp y pegalo acá.</p><textarea class="in" id="fpl" rows="5" placeholder="https://…/habitos/#p=…"></textarea><div class="btns"><button class="btn sec" onclick="A.close()">Cancelar</button><button class="btn" onclick="A.famOpen()">Ver progreso</button></div>`)},
+famOpen(){const v=$('#fpl').value.trim(),m=v.match(/#p=([\w-]+)/)||v.match(/^([jz][\w-]{20,})$/);if(!m)return toast('No encontré un enlace de progreso');openShared(m[1])},
 reset(){if(!confirm('¿Borrar TODOS los datos de este teléfono?')||!confirm('¿Seguro? No se puede deshacer.'))return;S=DEF();save();closeSheet();render()}
 };
 function celebrate(h){toast(`🎉 ¡Objetivo cumplido! ${h.icon} ${h.name}`);if(navigator.vibrate)navigator.vibrate(80)}
 window.A=A;
 
-render();checkReminders();
+render();checkReminders();handleHash();window.addEventListener('hashchange',handleHash);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

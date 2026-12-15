@@ -15,3 +15,6 @@ Ajustes → «Exportar copia de seguridad» genera un archivo .json. Guárdalo e
 ## Recordatorios
 - Con la app abierta o usada hace poco, avisa con una notificación.
 - Para tener avisos garantizados con la app cerrada, usa Ajustes → «Pasar recordatorios al calendario». Así se crean alarmas en el calendario del propio teléfono.
+
+## Mi planner diario
+En la carpeta `planner/` hay un planner aparte (tareas, rutina, notas y agenda de Google Calendar). Se abre en https://sanznatali26-hub.github.io/habitos/planner/ . Para conectarlo con Google, ver `planner/COMO-CONFIGURAR.md`.
